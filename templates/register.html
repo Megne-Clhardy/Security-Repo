@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Session Game</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-body">
+    <div class="auth-container">
+        <div class="auth-card">
+            <h1>Register</h1>
+
+            {% with messages = get_flashed_messages() %}
+              {% if messages %}
+                {% for message in messages %}
+                  <div class="flash-message">{{ message }}</div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="/register">
+                <input type="text" name="username" placeholder="Choose username" required>
+                <input type="password" name="password" placeholder="Choose password" required>
+                <button type="submit">Register</button>
+            </form>
+
+            <p class="small-text">
+                Already have an account?
+                <a href="/">Login</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

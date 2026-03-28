@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Session Game</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="game-body">
+    <div class="game-wrapper">
+        <div class="top-bar">
+            <div>
+                <h2>Welcome, {{ user }}</h2>
+                <p class="subtitle">Find the hidden item before the session expires.</p>
+            </div>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+
+        <div class="info-panel">
+            <div class="info-box">
+                <span>Session Timer</span>
+                <strong id="timer">30s</strong>
+            </div>
+            <div class="info-box">
+                <span>Find This</span>
+                <strong id="targetName">Bag</strong>
+            </div>
+            <div class="info-box">
+                <span>Score</span>
+                <strong id="score">0</strong>
+            </div>
+        </div>
+
+        <div class="message-area" id="messageArea">
+            Click the correct card as fast as possible.
+        </div>
+
+        <div class="grid" id="gameGrid"></div>
+    </div>
+
+    <script>
+        const items = ["Cap", "Bag", "Tree", "Book", "Shoe", "Phone", "Key", "Ball", "Cup", "Star", "Pen", "Watch"];
+        const grid = document.getElementById("gameGrid");
+        const timerDisplay = document.getElementById("timer");
+        const targetNameDisplay = document.getElementById("targetName");
+        const scoreDisplay = document.getElementById("score");
+        const messageArea = document.getElementById("messageArea");
+
+        let timeLeft = 30;
+        let score = 0;
+        let targetItem = "";
+        let cards = [];
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function setupRound() {
+            grid.innerHTML = "";
+            const roundItems = shuffle([...items]).slice(0, 9);
+            targetItem = roundItems[Math.floor(Math.random() * roundItems.length)];
+            targetNameDisplay.textContent = targetItem;
+
+            cards = shuffle([...roundItems]);
+
+            cards.forEach(item => {
+                const card = document.createElement("button");
+                card.className = "game-card";
+                card.textContent = item;
+                card.onclick = () => handleChoice(item);
+                grid.appendChild(card);
+            });
+        }
+
+        function handleChoice(chosen) {
+            if (timeLeft <= 0) return;
+
+            if (chosen === targetItem) {
+                score++;
+                scoreDisplay.textContent = score;
+                messageArea.textContent = `Correct! You found the ${targetItem}. New round started.`;
+                messageArea.className = "message-area success";
+                setupRound();
+            } else {
+                messageArea.textContent = `Wrong choice. That was ${chosen}, not ${targetItem}.`;
+                messageArea.className = "message-area error";
+            }
+        }
+
+        setupRound();
+
+        const countdown = setInterval(() => {
+            timeLeft--;
+            timerDisplay.textContent = timeLeft + "s";
+
+            if (timeLeft <= 5 && timeLeft > 0) {
+                messageArea.textContent = "Hurry up! Session is about to expire.";
+                messageArea.className = "message-area warning";
+            }
+
+            if (timeLeft <= 0) {
+                clearInterval(countdown);
+                timerDisplay.textContent = "0s";
+                messageArea.textContent = "Session expired.";
+                messageArea.className = "message-area error";
+                setTimeout(() => {
+                    window.location.href = "/";
+                }, 1200);
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
